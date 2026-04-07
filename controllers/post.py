@@ -1,12 +1,14 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import Cookie, Header, Response, status
+from fastapi import Cookie, Header, Response, status, APIRouter
 from openai import BaseModel
 
 from schemas.post import PostIn
 from views.post import PostOut
 
+
+router = APIRouter()
 
 fake_db = [
     {"title": "Criando uma aplicação com FastAPI", "date": datetime.now(), "published": True},
@@ -15,12 +17,12 @@ fake_db = [
     {"title": "Inicializando uma app Django", "date": datetime.now(), "published": True},
 ]
 
-@app.post("/posts", status_code=status.HTTP_201_CREATED, response_model=PostOut)
+@router.post("/posts", status_code=status.HTTP_201_CREATED, response_model=PostOut)
 def create_post(post: PostIn):
     fake_db.append(post.model_dump())
     return post
 
-@app.get("/posts/", response_model=list[PostOut])
+@router.get("/posts/", response_model=list[PostOut])
 def read_posts(
     response: Response,
     published: bool,
@@ -35,11 +37,11 @@ def read_posts(
     print(f"User-Agent: {user_agent}") #user_agent: Annotated[str | None, Cookie()] é uma anotação de tipo que indica que o parâmetro user_agent é do tipo string ou None e que seu valor deve ser obtido a partir de um cookie na requisição. O uso de Annotated permite adicionar metadados ao tipo, neste caso, indicando que o valor deve ser extraído de um cookie. Se o cookie não estiver presente na requisição, user_agent será None.
     return [post for post in fake_db[skip : skip + limit] if post["published"] is published] #Essa função é um endpoint daAPI que responde a requisições GET para o caminho "/posts". Quando essa rota é acessada, a função read_posts() é executada e retorna um dicionário contendo uma chave "posts" com o valor sendo a lista fake_db. A lista fake_db é uma coleção de dicionários, onde cada dicionário representa um post com um título e uma data.
 #A função read_posts() aceita três parâmetros de consulta: skip, limit e published. O parâmetro skip é usado para pular um número específico de itens na lista fake_db, enquanto o parâmetro limit define o número máximo de itens a serem retornados. O parâmetro published é um booleano que indica se apenas os posts publicados devem ser retornados. A função retorna uma lista de posts filtrada com base nesses parâmetros.
-@app.get("/")
+@router.get("/")
 def read_root():
     return {"Hello": "World!!!!!!!"}
 
-@app.get("/posts/{framework}", response_model=PostOut)
+@router.get("/posts/{framework}", response_model=PostOut)
 def read_framework_posts(framework: str): #framework: str é uma anotação de tipo que indica que o parâmetro framework deve ser do tipo string. Isso ajuda a melhorar a legibilidade do código e pode ser útil para ferramentas de análise estática, mas não é obrigatório para o funcionamento do código.
     return    { 
         "posts": [

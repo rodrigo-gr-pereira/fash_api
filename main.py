@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 
+from controllers.post import router as post_router  
 
 app = FastAPI()
-
+app.include_router(post_router)
 
 """
 class Foo(BaseModel):
